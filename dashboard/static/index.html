@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HotelOS — Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/style.css?v=53">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+<nav class="sidebar">
+    <div class="sidebar-brand"><span class="brand-icon"><i data-lucide="building-2"></i></span><span class="brand-text">HotelOS</span></div>
+    <ul class="nav-links">
+        <li class="nav-item active" data-tab="overview"><span class="nav-icon"><i data-lucide="layout-dashboard"></i></span><span>Dashboard</span></li>
+        <li class="nav-item" data-tab="checkin" style="display:none"><span class="nav-icon"><i data-lucide="concierge-bell"></i></span><span>Check-In</span></li>
+        <li class="nav-item" data-tab="checkout" style="display:none"><span class="nav-icon"><i data-lucide="door-open"></i></span><span>Check-Out</span></li>
+        <li class="nav-item" data-tab="guests" style="display:none"><span class="nav-icon"><i data-lucide="users"></i></span><span>Guests</span></li>
+        <li class="nav-item" data-tab="lost-found" style="display:none"><span class="nav-icon"><i data-lucide="luggage"></i></span><span>Lost & Found</span></li>
+        <li class="nav-item" data-tab="frontdesk" style="display:none"><span class="nav-icon"><i data-lucide="building-2"></i></span><span>Front Desk</span></li>
+        <li class="nav-item" data-tab="stay-status" style="display:none"><span class="nav-icon"><i data-lucide="info"></i></span><span>Stay Status</span></li>
+        <li class="nav-item" data-tab="room-service" style="display:none"><span class="nav-icon"><i data-lucide="utensils"></i></span><span>Room Service</span></li>
+        <li class="nav-item" data-tab="kitchen" style="display:none"><span class="nav-icon"><i data-lucide="chef-hat"></i></span><span>Kitchen</span></li>
+        <li class="nav-item" data-tab="delivery" style="display:none"><span class="nav-icon"><i data-lucide="truck"></i></span><span>Delivery</span></li>
+        <li class="nav-item" data-tab="cleaning-service" style="display:none"><span class="nav-icon"><i data-lucide="spray-can"></i></span><span>Cleaning Service</span></li>
+        <li class="nav-item" data-tab="cleaning-archive" style="display:none"><span class="nav-icon"><i data-lucide="archive"></i></span><span>Cleaning Archive</span></li>
+        <li class="nav-item" data-tab="housekeeping" style="display:none"><span class="nav-icon"><i data-lucide="spray-can"></i></span><span>Housekeeping</span></li>
+        <li class="nav-item" data-tab="hk-supplies" style="display:none"><span class="nav-icon"><i data-lucide="package"></i></span><span>Room Supplies</span></li>
+        <li class="nav-item" data-tab="hk-lost-found" style="display:none"><span class="nav-icon"><i data-lucide="luggage"></i></span><span>Lost Items</span></li>
+        <li class="nav-item" data-tab="hk-archive" style="display:none"><span class="nav-icon"><i data-lucide="archive"></i></span><span>HK Archive</span></li>
+        <li class="nav-item" data-tab="maintenance" style="display:none"><span class="nav-icon"><i data-lucide="wrench"></i></span><span>Maintenance</span></li>
+        <li class="nav-item" data-tab="resolve" style="display:none"><span class="nav-icon"><i data-lucide="circle-check"></i></span><span>Resolve Issues</span></li>
+    </ul>
+    <div class="sidebar-footer">
+        <div class="user-info"><div class="user-avatar">A</div><div class="user-details"><span class="user-name">Admin</span><span class="user-role">Manager</span></div></div>
+        <button id="btn-logout" class="btn-logout">Sign Out</button>
+        <span id="status" class="status-badge">Connecting...</span>
+    </div>
+</nav>
+
+<div class="main-content">
+    <div id="sidebar-overlay" class="sidebar-overlay"></div>
+    <header class="topbar"><div style="display:flex;align-items:center;gap:12px"><button class="hamburger" id="hamburger-btn">☰</button><div><h2 id="page-title">Dashboard</h2><p id="page-subtitle" class="page-subtitle">Real-time hotel overview</p></div></div><div class="topbar-right"><button type="button" id="enable-alerts-btn" class="btn-alert hidden"><i data-lucide="bell"></i> Enable Alerts</button><span id="clock" class="clock"></span></div></header>
+
+    <div id="modal-overlay" class="modal-overlay hidden"><div class="modal"><div class="modal-header"><span id="modal-icon"><i data-lucide="circle-check"></i></span><h3 id="modal-title">Success</h3><button id="modal-close" class="modal-close">&times;</button></div><div id="modal-body" class="modal-body"></div><button id="modal-ok" class="btn btn-primary modal-ok">Done</button></div></div>
+    <div id="toast" class="toast"></div>
+    <div id="ops-notification-stack" class="ops-notification-stack"></div>
+
+    <!-- DASHBOARD -->
+    <section id="tab-overview" class="tab-content active">
+        <div class="stats-row">
+            <div class="stat-card"><div class="stat-icon"><i data-lucide="building-2"></i></div><div class="stat-info"><div class="stat-value" id="stat-total">14</div><div class="stat-label">Total Rooms</div></div></div>
+            <div class="stat-card stat-green"><div class="stat-icon"><i data-lucide="circle-check"></i></div><div class="stat-info"><div class="stat-value" id="stat-available">14</div><div class="stat-label">Ready</div></div></div>
+            <div class="stat-card stat-blue"><div class="stat-icon"><i data-lucide="user-round"></i></div><div class="stat-info"><div class="stat-value" id="stat-occupied">0</div><div class="stat-label">Occupied Rooms</div></div></div>
+            <div class="stat-card stat-orange"><div class="stat-icon"><i data-lucide="spray-can"></i></div><div class="stat-info"><div class="stat-value" id="stat-dirty">0</div><div class="stat-label">Needs Cleaning</div></div></div>
+            <div class="stat-card stat-purple"><div class="stat-icon"><i data-lucide="users"></i></div><div class="stat-info"><div class="stat-value" id="stat-guests">0</div><div class="stat-label">Active Guests</div></div></div>
+            <div class="stat-card stat-purple"><div class="stat-icon"><i data-lucide="concierge-bell"></i></div><div class="stat-info"><div class="stat-value" id="stat-requests">0</div><div class="stat-label">Active Requests</div></div></div>
+            <div class="stat-card stat-orange"><div class="stat-icon"><i data-lucide="wrench"></i></div><div class="stat-info"><div class="stat-value" id="stat-maintenance">0</div><div class="stat-label">Open Maintenance</div></div></div>
+        </div>
+            <div class="card" id="room-status-card"><div class="card-header"><h3>Room Status Board</h3><div class="legend"><span class="legend-item"><span class="dot green"></span>Ready</span><span class="legend-item"><span class="dot blue"></span>Occupied</span><span class="legend-item"><span class="dot orange"></span>Dirty</span><span class="legend-item"><span class="dot yellow"></span>Cleaning</span><span class="legend-item"><span class="dot red"></span>Maintenance</span></div></div>
+            <div class="floor-label">Floor 1</div><div id="rooms-floor1" class="rooms-grid"></div>
+            <div class="floor-label">Floor 2</div><div id="rooms-floor2" class="rooms-grid"></div>
+            <div class="floor-label">Floor 3</div><div id="rooms-floor3" class="rooms-grid"></div>
+        </div>
+        <div class="grid-2" id="overview-ops-grid">
+            <div class="card overview-nonreception-card"><div class="card-header"><h3>Active Orders</h3><span class="badge-count" id="orders-count">0</span></div><div id="orders-list" class="scrollable"></div></div>
+            <div class="card overview-nonreception-card"><div class="card-header"><h3>Cleaning Requests</h3><span class="badge-count" id="overview-cleaning-count">0</span></div><div id="overview-cleaning-list" class="scrollable"></div></div>
+            <div class="card overview-nonreception-card"><div class="card-header"><h3>Maintenance Queue</h3><span class="badge-count" id="issues-count">0</span></div><div id="issues-list" class="scrollable"></div></div>
+        </div>
+        <div class="card" id="overview-activity-card"><h3><i data-lucide="clipboard-list" class="heading-icon"></i> Live Activity</h3><ul id="event-log" class="scrollable"></ul></div>
+    </section>
+
+    <!-- CHECK-IN -->
+    <section id="tab-checkin" class="tab-content">
+        <div class="grid-2">
+            <div class="card">
+                <div class="card-icon-header"><span class="card-title-icon"><i data-lucide="concierge-bell"></i></span><h3>New Guest Check-In</h3></div>
+                <form id="form-checkin" class="form">
+                    <input type="hidden" name="requested_room_id" id="checkin-requested-room">
+                    <div class="form-group"><label>Guest Full Name</label><input name="name" required placeholder="e.g. Alice Brown"></div>
+                    <div class="form-row-2">
+                        <div class="form-group"><label>Phone Number</label><input name="phone" type="tel" placeholder="+998 90 123 4567"></div>
+                        <div class="form-group"><label>ID / Passport Number</label><input name="passport" placeholder="e.g. AB1234567" required></div>
+                    </div>
+                    <div class="form-row-2">
+                        <div class="form-group"><label>Room Type</label><select name="room_type" required><option value="single">Single — $80/night</option><option value="double" selected>Double — $120/night</option><option value="suite">Suite — $250/night</option><option value="accessible">Accessible — $100/night</option></select></div>
+                        <div class="form-group"><label>Nights</label><input name="nights" type="number" min="1" value="2"></div>
+                    </div>
+                    <div class="form-row-2">
+                        <div class="form-group"><label>Floor Preference</label><select name="floor_pref"><option value="">Any Floor</option><option value="1">Floor 1</option><option value="2">Floor 2</option><option value="3">Floor 3</option></select></div>
+                        <div class="form-group"><label>Proximity</label><select name="proximity_pref"><option value="">No Preference</option><option value="elevator">Near Elevator</option><option value="stairs">Near Stairs</option></select></div>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-full btn-lg">✓ Check In Guest</button>
+                </form>
+            </div>
+            <div class="card">
+                <h3><i data-lucide="clipboard-list" class="heading-icon"></i> Recent Check-Ins</h3>
+                <div id="checkin-history" class="scrollable"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CHECK-OUT -->
+    <section id="tab-checkout" class="tab-content">
+        <div class="grid-2">
+            <div class="card">
+                <div class="card-icon-header"><span class="card-title-icon"><i data-lucide="door-open"></i></span><h3>Guest Check-Out</h3></div>
+                <form id="form-checkout" class="form">
+                    <div class="form-group">
+                        <label>Search Guest</label>
+                        <div class="search-row">
+                            <input type="search" id="checkout-room-search" placeholder="Room 103 or guest full name" autocomplete="off">
+                            <button type="button" id="checkout-room-search-btn" class="btn btn-primary">Search</button>
+                        </div>
+                        <div id="checkout-search-status" class="search-status"></div>
+                        <div id="checkout-search-results" class="search-results hidden"></div>
+                    </div>
+                    <input type="hidden" name="room_id" required id="checkout-room-select">
+                    <p style="font-size:12px;color:var(--text-muted);margin:8px 0 0">Late checkout ($50) applies if you check out <strong>after 12:00 PM</strong> on departure day (not extra nights).</p>
+                    <button type="submit" id="checkout-submit-btn" class="btn btn-danger btn-full btn-lg">✗ Check Out & Generate Bill</button>
+                </form>
+            </div>
+            <div class="card">
+                <h3><i data-lucide="clipboard-list" class="heading-icon"></i> Recent Check-Outs</h3>
+                <div id="checkout-history" class="scrollable"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- GUESTS -->
+    <section id="tab-guests" class="tab-content">
+        <div class="card guest-directory-card">
+            <div class="card-header">
+                <div>
+                    <h3><i data-lucide="users" class="heading-icon"></i> Full Guest List</h3>
+                    <p class="section-note guest-directory-note">Search by guest name, room number, or room type.</p>
+                </div>
+                <span class="badge-count" id="guests-count">0</span>
+            </div>
+            <div class="guest-filter-tabs">
+                <button type="button" class="guest-filter-btn active" data-guest-filter="all">All</button>
+                <button type="button" class="guest-filter-btn" data-guest-filter="checked-in">Checked-In</button>
+                <button type="button" class="guest-filter-btn" data-guest-filter="checked-out">Checked-Out</button>
+            </div>
+            <div class="form-group">
+                <label>Search Guest</label>
+                <div class="directory-search-shell">
+                    <span class="search-leading">⌕</span>
+                    <input type="search" id="guest-search" placeholder="Munisa, Room 101, single..." autocomplete="off">
+                    <button type="button" id="guest-search-run" class="btn btn-primary">Search</button>
+                    <button type="button" id="guest-search-clear" class="btn btn-secondary">Clear</button>
+                </div>
+                <div id="guest-search-status" class="search-status"></div>
+            </div>
+            <div id="guests-list" class="guest-directory-list"></div>
+        </div>
+    </section>
+
+    <!-- LOST & FOUND -->
+    <section id="tab-lost-found" class="tab-content">
+        <div class="card">
+            <div class="card-header"><h3><i data-lucide="luggage" class="heading-icon"></i> Lost & Found</h3><span class="badge-count" id="lost-found-count">0</span></div>
+            <p class="section-note">Guest does not see this after checkout. Reception uses this list to call/email the last guest or to answer when the guest contacts the hotel.</p>
+            <div id="lost-found-list" class="guest-directory-list"></div>
+        </div>
+    </section>
+
+    <!-- FRONT DESK REQUESTS -->
+    <section id="tab-frontdesk" class="tab-content">
+        <div class="frontdesk-page">
+            <div class="card frontdesk-page-card">
+                <div class="card-header">
+                    <div>
+                        <h3><i data-lucide="building-2" class="heading-icon"></i> Front Desk Approvals</h3>
+                        <p class="section-note guest-directory-note">Guest checkout notices and stay extension approvals are handled here by Reception.</p>
+                    </div>
+                    <span class="badge-count" id="frontdesk-request-count">0</span>
+                </div>
+                <div id="frontdesk-request-list" class="service-list frontdesk-request-list"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- GUEST STAY STATUS -->
+    <section id="tab-stay-status" class="tab-content">
+        <div class="guest-status-page">
+            <div id="guest-stay-status" class="guest-stay-status hidden"></div>
+        </div>
+    </section>
+
+    <!-- ROOM SERVICE -->
+    <section id="tab-room-service" class="tab-content">
+        <div class="grid-2">
+            <div class="card">
+                <div class="card-icon-header"><span class="card-title-icon"><i data-lucide="utensils"></i></span><h3>Place New Order</h3></div>
+                <div id="guest-service-hero" class="guest-service-hero hidden"></div>
+                <form id="form-order" class="form">
+                    <div class="form-group">
+                        <label>Search Room / Guest</label>
+                        <div class="search-row">
+                            <input type="search" id="order-room-search" placeholder="Room 115 or guest name" autocomplete="off">
+                            <button type="button" id="order-room-search-btn" class="btn btn-primary">Search</button>
+                        </div>
+                        <div id="order-room-search-status" class="search-status"></div>
+                        <div id="order-room-search-results" class="search-results hidden"></div>
+                    </div>
+                    <div class="form-group"><label>Deliver to Room</label><select name="room_id" required id="order-room-select" class="select-lg"></select></div>
+                    <div class="menu-categories">
+                        <button type="button" class="cat-btn active" data-cat="food"><i data-lucide="utensils"></i> Food</button>
+                        <button type="button" class="cat-btn" data-cat="amenities"><i data-lucide="bath"></i> Amenities</button>
+                        <button type="button" class="cat-btn" data-cat="minibar"><i data-lucide="wine"></i> Minibar</button>
+                        <button type="button" class="cat-btn" data-cat="services"><i data-lucide="concierge-bell"></i> Services</button>
+                    </div>
+                    <div id="menu-grid" class="menu-grid"></div>
+                    <div id="selected-items" class="selected-items" style="margin-top:12px"></div>
+                    <button type="submit" class="btn btn-primary btn-full btn-lg btn-with-icon" style="margin-top:12px"><i data-lucide="shopping-cart"></i> Place Order</button>
+                </form>
+            </div>
+            <div class="card">
+                <div class="card-icon-header"><span class="card-title-icon"><i data-lucide="clipboard-list"></i></span><h3>Room Order Queue</h3></div>
+                <div class="service-panel">
+                    <div class="service-panel-header">
+                        <div><span class="service-panel-icon"><i data-lucide="utensils"></i></span><strong>Room Orders</strong></div>
+                        <span class="badge-count" id="order-queue-count">0</span>
+                    </div>
+                    <div id="order-queue-list" class="service-list"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- KITCHEN -->
+    <section id="tab-kitchen" class="tab-content">
+        <div class="grid-2">
+            <div class="card">
+                <div class="card-icon-header"><span class="card-title-icon"><i data-lucide="chef-hat"></i></span><h3>Kitchen Prep Board</h3><span class="badge-count" id="kitchen-order-count">0</span></div>
+                <div id="kitchen-alert" class="role-alert hidden"></div>
+                <p class="section-note">New room-service orders arrive here first. Kitchen starts preparation, then marks the order ready for courier pickup.</p>
+                <div id="kitchen-order-list" class="service-list role-queue-list"></div>
+            </div>
+            <div class="card">
+                <div class="card-icon-header"><span class="card-title-icon"><i data-lucide="map-pin"></i></span><h3>Food Order Workflow</h3></div>
+                <div class="order-pipeline vertical-pipeline">
+                    <div class="pipeline-step">Received</div>
+                    <div class="pipeline-arrow">→</div>
+                    <div class="pipeline-step">Preparing</div>
+                    <div class="pipeline-arrow">→</div>
+                    <div class="pipeline-step">Ready for pickup</div>
+                </div>
+                <p class="section-note">After Kitchen marks an order ready, Courier gets a pickup notification and the order moves to Courier Dispatch.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- DELIVERY -->
+    <section id="tab-delivery" class="tab-content">
+        <div class="grid-2">
+            <div class="card">
+                <div class="card-icon-header"><span class="card-title-icon"><i data-lucide="truck"></i></span><h3>Courier Dispatch</h3><span class="badge-count" id="delivery-order-count">0</span></div>
+                <div id="delivery-alert" class="role-alert hidden"></div>
+                <p class="section-note">Ready orders wait here for pickup. Courier clicks Accept & Pick Up, takes the order from Kitchen, then marks it delivered after handing it to the guest.</p>
+                <div id="delivery-order-list" class="service-list role-queue-list"></div>
+            </div>
+            <div class="card">
+                <div class="card-icon-header"><span class="card-title-icon"><i data-lucide="circle-check"></i></span><h3>Delivery Workflow</h3></div>
+                <div class="order-pipeline vertical-pipeline">
+                    <div class="pipeline-step">Ready for pickup</div>
+                    <div class="pipeline-arrow">→</div>
+                    <div class="pipeline-step">Out for delivery</div>
+                    <div class="pipeline-arrow">→</div>
+                    <div class="pipeline-step">Delivered</div>
+                </div>
+                <p class="section-note">Delivered orders are archived and charged to the guest bill automatically.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- CLEANING SERVICE -->
+    <section id="tab-cleaning-service" class="tab-content">
+        <div class="grid-2">
+            <div class="card" id="cleaning-request-card">
+                <div class="card-icon-header"><span class="card-title-icon"><i data-lucide="spray-can"></i></span><h3>Room Cleaning</h3></div>
+                <form id="form-cleaning-request" class="form">
+                    <div class="form-group">
+                        <label>Search Room / Guest</label>
+                        <div class="search-row">
+                            <input type="search" id="cleaning-room-search" placeholder="Room 203 or guest name" autocomplete="off">
+                            <button type="button" id="cleaning-room-search-btn" class="btn btn-primary">Search</button>
+                        </div>
+                        <div id="cleaning-room-search-status" class="search-status"></div>
+                        <div id="cleaning-room-search-results" class="search-results hidden"></div>
+                    </div>
+                    <div class="form-group"><label>Selected Room</label><select id="cleaning-service-room-select" name="room_id" required class="select-lg"></select></div>
+                    <div class="form-group">
+                        <label>Cleaning Type</label>
+                        <div class="cleaning-type-grid">
+                            <button type="button" class="cleaning-type-card active" data-cleaning-type="refresh" style="appearance:none;-webkit-appearance:none;width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px;border:1.5px solid #4f46e5;border-radius:8px;background:#eef2ff;color:#111827;cursor:pointer;text-align:left;font-family:inherit;">
+                                <span><strong><i data-lucide="spray-can" class="inline-service-icon"></i> Room Cleaning</strong><small>Bathroom, towels, trash</small></span><strong class="fee-free">Free</strong>
+                            </button>
+                        </div>
+                        <input type="hidden" id="cleaning-service-selected" name="cleaning_type" value="refresh">
+                    </div>
+                    <div class="form-row-2">
+                        <div class="form-group"><label>Preferred Start</label><input type="time" name="preferred_start"></div>
+                        <div class="form-group"><label>Preferred End</label><input type="time" name="preferred_end"></div>
+                    </div>
+                    <div class="form-group"><label>Room Photo (optional)</label><input type="file" id="cleaning-service-photo" accept="image/*"></div>
+                    <div class="form-group"><label>Additional Notes</label><textarea id="cleaning-service-notes" name="notes" rows="3" placeholder="e.g. Please come after 2 PM, extra pillows"></textarea></div>
+                    <p style="font-size:12px;color:var(--text-muted);margin:0">Guest stay cleaning is free. Checkout cleaning stays under Housekeeping.</p>
+                    <button type="submit" class="btn btn-primary btn-full btn-lg">Request Cleaning</button>
+                </form>
+            </div>
+            <div class="card">
+                <div class="card-icon-header"><span class="card-title-icon"><i data-lucide="clipboard-list"></i></span><h3>Cleaning Requests</h3><span class="badge-count" id="cleaning-queue-count">0</span></div>
+                <div class="service-panel cleaning-panel">
+                    <div id="cleaning-queue-list" class="service-list"></div>
+                    <form id="form-cleaning-advance" class="form service-advance-form">
+                        <div class="form-group"><select name="request_id" required id="cleaning-advance-select" class="select-lg"></select></div>
+                        <div class="form-group"><label id="cleaning-advance-photo-label">Before Cleaning Photo (required)</label><input type="file" id="cleaning-advance-photo" accept="image/*" required></div>
+                        <button type="submit" class="btn btn-success btn-full">Advance Cleaning</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CLEANING ARCHIVE -->
+    <section id="tab-cleaning-archive" class="tab-content">
+        <div class="page-narrow">
+            <div class="card">
+                <div class="card-icon-header"><span class="card-title-icon"><i data-lucide="archive"></i></span><h3>Cleaning Archive</h3></div>
+                <div id="cleaning-history-list" class="scrollable"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- HOUSEKEEPING -->
+    <section id="tab-housekeeping" class="tab-content">
+        <div class="grid-2">
+            <div class="card">
+                <div class="card-icon-header"><i data-lucide="spray-can"></i><h3>Cleaning Queue</h3></div>
+                <p style="font-size:13px;color:var(--text-secondary);margin-bottom:16px">One line per room after checkout. In-room cleaning for occupied rooms is under Cleaning Service.</p>
+                <div id="hk-tasks-list"></div>
+            </div>
+            <div class="card">
+                <div class="card-icon-header"><i data-lucide="check-circle"></i><h3>Clean Next in Queue</h3></div>
+                <div id="next-room-info" style="font-size:14px;margin-bottom:16px;color:var(--text-secondary)"></div>
+                <div class="form-row-2">
+                    <div class="form-group"><label>Before Cleaning Photo (required)</label><input type="file" id="hk-before-photo" accept="image/*" required></div>
+                    <div class="form-group"><label>After Cleaning Photo (required)</label><input type="file" id="hk-after-photo" accept="image/*" required></div>
+                </div>
+                <div class="btn-row">
+                    <button type="button" id="btn-start-cleaning" class="btn btn-warning btn-lg">Start Cleaning</button>
+                    <button type="button" id="btn-finish-cleaning" class="btn btn-success btn-lg">Mark Clean</button>
+                </div>
+                <div class="divider"></div>
+                <h4>Workflow</h4>
+                <div class="order-pipeline"><div class="pipeline-step">Dirty</div><div class="pipeline-arrow">→</div><div class="pipeline-step">Cleaning</div><div class="pipeline-arrow">→</div><div class="pipeline-step">Ready</div></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- HOUSEKEEPING SUPPLIES -->
+    <section id="tab-hk-supplies" class="tab-content">
+        <div class="grid-2">
+            <div class="card hk-tool-card">
+                <div class="card-icon-header"><span class="card-title-icon"><i data-lucide="package"></i></span><h3>Room Supplies</h3></div>
+                <p class="section-note">Log missing towels, tissues, shampoo, or room consumables. Guest Services receives the restock request for delivery.</p>
+                <form id="form-hk-restock" class="form">
+                    <div class="form-row-2">
+                        <div class="form-group"><label>Room</label><select id="hk-restock-room" name="room_id" required class="select-lg"></select></div>
+                        <div class="supply-summary">
+                            <span>Selected supplies</span>
+                            <strong id="hk-supply-total">0 items</strong>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Missing supplies</label>
+                        <div id="hk-supply-picker" class="supply-picker" aria-label="Missing room supplies"></div>
+                    </div>
+                    <div class="form-group"><label>Notes</label><textarea name="notes" rows="3" placeholder="What is missing?"></textarea></div>
+                    <div class="form-group"><label>Photo</label><input type="file" id="hk-restock-photo" accept="image/*"></div>
+                    <button type="submit" class="btn btn-primary btn-full btn-lg">Request Restock</button>
+                </form>
+            </div>
+            <div class="card hk-tool-card">
+                <div class="card-icon-header"><span class="card-title-icon"><i data-lucide="receipt-text"></i></span><h3>Supply Archive</h3></div>
+                <div id="hk-restock-history-list" class="scrollable tall-scroll"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- HOUSEKEEPING LOST & FOUND -->
+    <section id="tab-hk-lost-found" class="tab-content">
+        <div class="grid-2">
+            <div class="card hk-tool-card">
+                <div class="card-icon-header"><span class="card-title-icon"><i data-lucide="luggage"></i></span><h3>Lost & Found Report</h3></div>
+                <p class="section-note">When Housekeeping finds a guest item after checkout or anywhere in the hotel, submit the location, description, and photo. Reception follows up with the guest.</p>
+                <form id="form-lost-found" class="form">
+                    <div class="form-row-2">
+                        <div class="form-group"><label>Found location</label><select name="location" required class="select-lg">
+                            <option value="">Select location</option>
+                            <option value="guest_room">Guest room</option>
+                            <option value="lobby">Lobby</option>
+                            <option value="reception">Reception desk</option>
+                            <option value="restaurant">Restaurant / cafe</option>
+                            <option value="corridor">Corridor</option>
+                            <option value="elevator">Elevator area</option>
+                            <option value="conference">Conference room</option>
+                            <option value="gym_pool">Gym / pool</option>
+                            <option value="parking">Parking area</option>
+                            <option value="other">Other place</option>
+                        </select></div>
+                        <div class="form-group"><label>Room (if room item)</label><select id="lost-found-room" name="room_id" class="select-lg"></select></div>
+                    </div>
+                    <div class="form-group"><label>Place details</label><input name="location_detail" placeholder="e.g. lobby sofa, 2nd floor corridor, table 4"></div>
+                    <div class="form-group"><label>Found guest item</label><textarea name="description" rows="4" placeholder="Describe the item"></textarea></div>
+                    <div class="form-group"><label>Photo</label><input type="file" id="lost-found-photo" accept="image/*"></div>
+                    <button type="submit" class="btn btn-warning btn-full btn-lg">Send to Reception Lost & Found</button>
+                </form>
+            </div>
+            <div class="card hk-tool-card">
+                <div class="card-icon-header"><span class="card-title-icon"><i data-lucide="archive"></i></span><h3>Lost Item Archive</h3></div>
+                <div id="hk-lost-found-history-list" class="scrollable tall-scroll"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- HOUSEKEEPING ARCHIVE -->
+    <section id="tab-hk-archive" class="tab-content">
+        <div class="page-narrow">
+            <div class="card">
+                <div class="card-icon-header"><span class="card-title-icon"><i data-lucide="archive"></i></span><h3>Housekeeping Archive</h3></div>
+                <div id="hk-history-list" class="scrollable tall-scroll"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- MAINTENANCE - Assigned Issues -->
+    <section id="tab-maintenance" class="tab-content">
+        <div class="grid-2">
+            <div class="card" id="maintenance-report-card">
+                <div class="card-icon-header"><span class="card-title-icon"><i data-lucide="triangle-alert"></i></span><h3>Report New Issue</h3></div>
+                <form id="form-report" class="form">
+                    <div class="form-row-2">
+                        <div class="form-group"><label>Room</label><select name="room_id" required id="report-room-select" class="select-lg"></select></div>
+                        <div class="form-group"><label>Urgency</label><select name="urgency" required class="select-lg"><option value="Critical">Critical — Immediate</option><option value="High">High — Within 1hr</option><option value="Normal" selected>Normal — Today</option><option value="Low">Low — When available</option></select></div>
+                    </div>
+                    <div class="form-group"><label>Issue Type</label><select name="issue_type" class="select-lg"><option value="Plumbing">Plumbing</option><option value="Electrical">Electrical</option><option value="HVAC">HVAC / Air Conditioning</option><option value="General">General</option><option value="Furniture">Furniture</option><option value="Appliance">Appliance</option><option value="Others">Others</option></select></div>
+                    <div class="form-group"><label>Description</label><input name="description" required placeholder="e.g. Shower not draining, AC making noise"></div>
+                    <div class="form-group"><label>Issue Photo</label><input type="file" id="maintenance-report-photo" accept="image/*"></div>
+                    <button type="submit" class="btn btn-danger btn-full btn-lg btn-with-icon"><i data-lucide="triangle-alert"></i> Submit Issue Report</button>
+                </form>
+            </div>
+            <div class="card">
+                <h3><i data-lucide="clipboard-list" class="heading-icon"></i> Assigned Maintenance Issues</h3>
+                <p class="section-note">Guest reports are routed by issue type, then assigned to the right specialist.</p>
+                <div class="issue-filters">
+                    <button class="filter-btn active" onclick="filterIssues('all')">All</button>
+                    <button class="filter-btn" onclick="filterIssues('Critical')"><span class="severity-dot critical"></span> Critical</button>
+                    <button class="filter-btn" onclick="filterIssues('High')"><span class="severity-dot high"></span> High</button>
+                    <button class="filter-btn" onclick="filterIssues('Normal')"><span class="severity-dot normal"></span> Normal</button>
+                    <button class="filter-btn" onclick="filterIssues('Low')"><span class="severity-dot low"></span> Low</button>
+                </div>
+                <div id="issues-list-page" class="scrollable"></div>
+            </div>
+            <div class="card">
+                <div class="card-icon-header"><span class="card-title-icon"><i data-lucide="archive"></i></span><h3>Maintenance Archive</h3></div>
+                <div id="maintenance-history-list-main" class="scrollable"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- RESOLVE ISSUES -->
+    <section id="tab-resolve" class="tab-content">
+        <div class="card" style="max-width:600px">
+            <div class="card-icon-header"><span class="card-title-icon"><i data-lucide="circle-check"></i></span><h3>Resolve Maintenance Issue</h3></div>
+            <form id="form-resolve" class="form">
+                <div class="form-group"><label>Select Issue to Resolve</label><select name="issue_id" required id="resolve-issue-select" class="select-lg"></select></div>
+                <div class="form-group"><label>Resolved Photo</label><input type="file" id="maintenance-resolved-photo" accept="image/*"></div>
+                <button type="submit" class="btn btn-success btn-full btn-lg">✓ Mark as Resolved</button>
+            </form>
+            <div class="divider"></div>
+            <h4>Technician Assignment</h4>
+            <p style="font-size:13px;color:var(--text-secondary);margin-top:8px">Issues are auto-assigned by specialty first, then nearest available floor coverage:<br>
+            <span class="tech-line"><i data-lucide="shower-head"></i><strong>Bob</strong> — Plumbing · Floor 1</span>
+            <span class="tech-line"><i data-lucide="lightbulb"></i><strong>Alice</strong> — Electrical · Floor 2</span>
+            <span class="tech-line"><i data-lucide="snowflake"></i><strong>Carol</strong> — HVAC · Floor 3</span>
+            <span class="tech-line"><i data-lucide="armchair"></i><strong>Sara</strong> — Furniture / appliance support · Floor 1</span>
+            <span class="tech-line"><i data-lucide="wrench"></i><strong>David</strong> — General backup · Floor 2</span></p>
+            <div class="divider"></div>
+            <h4>Maintenance Archive</h4>
+            <div id="maintenance-history-list" class="scrollable"></div>
+        </div>
+    </section>
+</div>
+
+<script src="/app.js?v=119"></script>
+</body>
+</html>

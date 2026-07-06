@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HotelOS — Guest Sign In</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Inter', sans-serif; display: flex; height: 100vh; overflow: hidden; background: #FFFFFF; color: #0F172A; }
+        
+        /* Left Image Panel */
+        .panel-image { 
+            flex: 1; 
+            background: linear-gradient(0deg, rgba(15,23,42,0.4), rgba(15,23,42,0.1)), url('bg-hotel.png');
+            background-size: cover; 
+            background-position: center; 
+            position: relative; 
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 48px;
+        }
+        
+        .brand { color: white; display: flex; align-items: center; gap: 12px; font-family: 'Outfit', sans-serif; font-size: 28px; font-weight: 800; letter-spacing: -0.5px; }
+        .brand svg { width: 36px; height: 36px; stroke-width: 2.2; }
+        
+        .quote { color: white; max-width: 480px; }
+        .quote h2 { font-family: 'Outfit', sans-serif; font-size: 36px; font-weight: 700; line-height: 1.2; margin-bottom: 16px; }
+        .quote p { font-size: 16px; opacity: 0.9; line-height: 1.6; }
+
+        /* Right Form Panel */
+        .panel-form {
+            width: 540px;
+            background: #FFFFFF;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 64px;
+            box-shadow: -20px 0 40px rgba(0,0,0,0.05);
+            z-index: 10;
+        }
+
+        .form-header { margin-bottom: 40px; }
+        .form-header h1 { font-family: 'Outfit', sans-serif; font-size: 36px; font-weight: 800; color: #0F172A; margin-bottom: 8px; letter-spacing: -1px; }
+        .form-header p { color: #64748B; font-size: 16px; }
+
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; font-size: 13px; font-weight: 600; color: #475569; margin-bottom: 8px; }
+        .form-group input { width: 100%; padding: 16px; background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 12px; font-size: 15px; color: #0F172A; font-family: inherit; transition: all 0.2s; box-shadow: 0 1px 2px rgba(0,0,0,0.02); }
+        .form-group input:focus { outline: none; border-color: #2563EB; box-shadow: 0 0 0 4px rgba(37,99,235,0.1); }
+        
+        .btn-submit { 
+            width: 100%; 
+            padding: 16px; 
+            background: #2563EB; 
+            color: white; 
+            border: none; 
+            border-radius: 12px; 
+            font-size: 16px; 
+            font-weight: 600; 
+            font-family: 'Outfit', sans-serif;
+            cursor: pointer; 
+            margin-top: 16px; 
+            transition: all 0.2s; 
+            box-shadow: 0 4px 6px -1px rgba(37,99,235,0.2); 
+        }
+        .btn-submit:hover { background: #1D4ED8; transform: translateY(-2px); box-shadow: 0 10px 15px -3px rgba(37,99,235,0.3); }
+
+        .error { background: #FEF2F2; border: 1px solid #FCA5A5; color: #DC2626; padding: 12px 16px; border-radius: 8px; font-size: 14px; margin-bottom: 24px; display: none; font-weight: 500; }
+        .error.show { display: block; }
+        
+        .guest-link { display: block; margin-top: 32px; color: #64748B; font-size: 14px; text-align: center; text-decoration: none; font-weight: 500; transition: color 0.2s; }
+        .guest-link:hover { color: #2563EB; }
+
+        @media (max-width: 960px) { .panel-image { display: none; } .panel-form { width: 100%; padding: 32px; } }
+    </style>
+</head>
+<body>
+    <div class="panel-image">
+        <div class="brand"><i data-lucide="building-2"></i> HotelOS Guest</div>
+        <div class="quote">
+            <h2>Your stay, seamlessly managed.</h2>
+            <p>Access room service, manage your reservation, and communicate with the front desk directly from your device.</p>
+        </div>
+    </div>
+    
+    <div class="panel-form">
+        <div class="form-header">
+            <h1>Guest Portal</h1>
+            <p>Sign in to manage your current stay.</p>
+        </div>
+
+        <div id="error" class="error"></div>
+
+        <form id="form-login">
+            <div class="form-group">
+                <label>Guest Username</label>
+                <input type="text" id="login-user" placeholder="Enter guest username" required>
+            </div>
+            <div class="form-group">
+                <label>Room Number / Password</label>
+                <input type="password" id="login-pass" placeholder="••••••••" required>
+            </div>
+            
+            <button type="submit" class="btn-submit">Access My Stay</button>
+            <a class="guest-link" href="/">Staff Login</a>
+        </form>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        document.getElementById('form-login').addEventListener('submit', async e => {
+            e.preventDefault();
+            document.getElementById('error').classList.remove('show');
+            sessionStorage.removeItem('hotelOS_token');
+            sessionStorage.removeItem('hotelOS_user');
+            localStorage.removeItem('hotelOS_token');
+            localStorage.removeItem('hotelOS_user');
+            
+            const r = await fetch('/api/guest-login', { 
+                method: 'POST', 
+                headers: { 'Content-Type': 'application/json' }, 
+                body: JSON.stringify({
+                    username: document.getElementById('login-user').value, 
+                    password: document.getElementById('login-pass').value
+                })
+            });
+            
+            if (r.ok) {
+                const d = await r.json();
+                sessionStorage.setItem('hotelOS_token', d.token);
+                if (d.user) sessionStorage.setItem('hotelOS_user', JSON.stringify(d.user));
+                
+                window.location.href = '/dashboard#stay-status';
+            } else { 
+                let message = 'Invalid credentials. Please try again.';
+                try {
+                    const data = await r.json();
+                    message = data.error || data.detail || message;
+                } catch (_) {}
+                document.getElementById('error').textContent = message; 
+                document.getElementById('error').classList.add('show'); 
+            }
+        });
+    </script>
+</body>
+</html>
